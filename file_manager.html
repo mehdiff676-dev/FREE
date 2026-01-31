@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Manager - VPS Python Hosting</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #0f0;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(0, 30, 0, 0.95);
+            padding: 20px 40px;
+            border-bottom: 3px solid #0f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 5px 20px rgba(0, 255, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #0f0;
+            text-shadow: 0 0 10px #0f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            animation: spin 10s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .user-badge {
+            background: rgba(0, 255, 0, 0.1);
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 2px solid #0f0;
+            color: #0f0;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.95em;
+        }
+        
+        .btn-back {
+            background: linear-gradient(45deg, #2a7fff, #1c7ed6);
+            color: white;
+        }
+        
+        .btn-back:hover {
+            background: linear-gradient(45deg, #1c7ed6, #2a7fff);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(42, 127, 255, 0.4);
+        }
+        
+        .btn-logout {
+            background: linear-gradient(45deg, #ff6b6b, #fa5252);
+            color: white;
+        }
+        
+        .btn-logout:hover {
+            background: linear-gradient(45deg, #fa5252, #ff6b6b);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1800px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background: rgba(0, 20, 0, 0.9);
+            border: 3px solid #0f0;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+        }
+        
+        .section-title {
+            color: #0f0;
+            font-size: 1.6em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #0f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            font-size: 1.3em;
+        }
+        
+        /* مشغلات المشاريع */
+        .process-monitor {
+            margin-bottom: 30px;
+        }
+        
+        .process-item {
+            background: rgba(0, 40, 0, 0.7);
+            border: 2px solid #0a0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .process-item.running {
+            border-color: #0f0;
+            background: rgba(0, 50, 0, 0.8);
+            animation: pulseGlow 2s infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 255, 0, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(0, 255, 0, 0.6); }
+        }
+        
+        .process-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .process-name {
+            color: #0f0;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .process-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .status-running {
+            background: rgba(0, 255, 0, 0.2);
+            color: #0f0;
+            border: 1px solid #0f0;
+        }
+        
+        .status-stopped {
+            background: rgba(255, 0, 0, 0.2);
+            color: #f00;
+            border: 1px solid #f00;
+        }
+        
+        .process-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box {
+            background: rgba(0, 30, 0, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #0a0;
+        }
+        
+        .info-label {
+            color: #0a0;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #0f0;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .process-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn-process {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.95em;
+        }
+        
+        .btn-start {
+            background: linear-gradient(45deg, #0a0, #0f0);
+            color: #000;
+        }
+        
+        .btn-start:hover:not(:disabled) {
+            background: linear-gradient(45deg, #0f0, #0fa);
+            transform: translateY(-2px);
+        }
+        
+        .btn-stop {
+            background: linear-gradient(45deg, #a00, #f00);
+            color: white;
+        }
+        
+        .btn-stop:hover:not(:disabled) {
+            background: linear-gradient(45deg, #f00, #a00);
+            transform: translateY(-2px);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(45deg, #500, #800);
+            color: white;
+        }
+        
+        .btn-delete:hover:not(:disabled) {
+            background: linear-gradient(45deg, #800, #500);
+            transform: translateY(-2px);
+        }
+        
+        .btn-install {
+            background: linear-gradient(45deg, #008, #00a);
+            color: white;
+        }
+        
+        .btn-install:hover:not(:disabled) {
+            background: linear-gradient(45deg, #00a, #008);
+            transform: translateY(-2px);
+        }
+        
+        .btn-process:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* وحدة التحكم */
+        .console-container {
+            margin-top: 30px;
+        }
+        
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .console-title {
+            color: #0f0;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .console-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-console {
+            padding: 8px 15px;
+            background: rgba(0, 40, 0, 0.8);
+            border: 1px solid #0f0;
+            color: #0f0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+        
+        .btn-console:hover {
+            background: rgba(0, 60, 0, 0.9);
+            transform: translateY(-2px);
+        }
+        
+        .console-output {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.5;
+            color: #0f0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .console-output::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .console-output::-webkit-scrollbar-track {
+            background: rgba(0, 30, 0, 0.5);
+            border-radius: 5px;
+        }
+        
+        .console-output::-webkit-scrollbar-thumb {
+            background: #0f0;
+            border-radius: 5px;
+        }
+        
+        .log-entry {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.1);
+        }
+        
+        .log-time {
+            color: #0a0;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+        
+        .log-type {
+            color: #ff0;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .log-message {
+            color: #0f0;
+        }
+        
+        .log-error .log-type {
+            color: #f00;
+        }
+        
+        .log-success .log-type {
+            color: #0f0;
+        }
+        
+        .log-warning .log-type {
+            color: #ff0;
+        }
+        
+        /* قسم تثبيت المكاتب */
+        .requirements-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #0af;
+            border-radius: 10px;
+        }
+        
+        .requirements-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .requirements-title {
+            color: #0af;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .requirements-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .package-item {
+            background: rgba(0, 30, 60, 0.6);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #0af;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .package-name {
+            color: #a0d2ff;
+            font-weight: bold;
+        }
+        
+        .package-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+        }
+        
+        .status-installed {
+            background: rgba(0, 255, 0, 0.2);
+            color: #0f0;
+            border: 1px solid #0f0;
+        }
+        
+        .status-pending {
+            background: rgba(255, 255, 0, 0.2);
+            color: #ff0;
+            border: 1px solid #ff0;
+        }
+        
+        .status-failed {
+            background: rgba(255, 0, 0, 0.2);
+            color: #f00;
+            border: 1px solid #f00;
+        }
+        
+        .install-progress {
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 30, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0a0, #0f0);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #0f0;
+            font-size: 0.9em;
+        }
+        
+        /* رسائل التنبيه */
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            animation: fadeIn 0.5s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .alert-success {
+            background: rgba(0, 50, 0, 0.8);
+            border: 2px solid #0f0;
+            color: #0f0;
+        }
+        
+        .alert-error {
+            background: rgba(50, 0, 0, 0.8);
+            border: 2px solid #f00;
+            color: #f00;
+        }
+        
+        .alert-info {
+            background: rgba(0, 30, 50, 0.8);
+            border: 2px solid #0af;
+            color: #0af;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* معلومات النظام */
+        .system-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .system-item {
+            background: rgba(0, 30, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #0a0;
+        }
+        
+        .system-label {
+            color: #0a0;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .system-value {
+            color: #0f0;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        /* تأثير Matrix في الخلفية */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 50px;
+            border-top: 1px solid #0a0;
+            color: #0a0;
+            font-size: 0.9em;
+        }
+        
+        /* تأثيرات تفاعلية */
+        .process-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 0, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            
+            .user-info {
+                justify-content: center;
+            }
+            
+            .main-container {
+                padding: 0 20px;
+                gap: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .process-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .process-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- تأثير Matrix خلفي -->
+    <canvas id="matrix-bg"></canvas>
+    
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-terminal"></i>
+            <span>FILE MANAGER</span>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-badge">
+                <i class="fas fa-user"></i>
+                {{ username }}
+            </div>
+            
+            <div class="header-buttons">
+                <a href="/dashboard" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+                <a href="/logout" class="btn btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <!-- القسم الأيسر: إدارة المشاريع -->
+        <div class="section">
+            <div class="section-title">
+                <i class="fas fa-code"></i>
+                PROJECTS CONTROL
+            </div>
+            
+            <!-- مشغلات المشاريع -->
+            <div class="process-monitor">
+                {% if projects %}
+                    {% for project_id, project in projects.items() %}
+                    <div class="process-item {{ 'running' if project.status == 'running' }}">
+                        <div class="process-header">
+                            <div class="process-name">
+                                <i class="fas fa-{{ 'play-circle' if project.status == 'running' else 'stop-circle' }}"></i>
+                                {{ project.name }}
+                            </div>
+                            <div class="process-status status-{{ project.status }}">
+                                {{ project.status|upper }}
+                            </div>
+                        </div>
+                        
+                        <div class="process-info">
+                            <div class="info-box">
+                                <div class="info-label">Project ID</div>
+                                <div class="info-value">{{ project_id }}</div>
+                            </div>
+                            
+                            <div class="info-box">
+                                <div class="info-label">Created</div>
+                                <div class="info-value">{{ project.created }}</div>
+                            </div>
+                            
+                            {% if project.status == 'running' %}
+                            <div class="info-box">
+                                <div class="info-label">Port</div>
+                                <div class="info-value">{{ project.port }}</div>
+                            </div>
+                            
+                            <div class="info-box">
+                                <div class="info-label">Uptime</div>
+                                <div class="info-value" id="uptime-{{ project_id }}">--:--:--</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="process-actions">
+                            {% if project.status == 'stopped' %}
+                            <button class="btn-process btn-start" onclick="startProject('{{ project_id }}')">
+                                <i class="fas fa-play"></i> Start
+                            </button>
+                            {% else %}
+                            <button class="btn-process btn-stop" onclick="stopProject('{{ project_id }}')">
+                                <i class="fas fa-stop"></i> Stop
+                            </button>
+                            {% endif %}
+                            
+                            {% if project.requirements_file %}
+                            <button class="btn-process btn-install" onclick="installRequirements('{{ project_id }}')">
+                                <i class="fas fa-download"></i> Install
+                            </button>
+                            {% endif %}
+                            
+                            <button class="btn-process btn-delete" onclick="deleteProject('{{ project_id }}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                        
+                        {% if project.requirements_file %}
+                        <div class="requirements-section">
+                            <div class="requirements-header">
+                                <div class="requirements-title">
+                                    <i class="fas fa-box-open"></i>
+                                    Python Packages
+                                </div>
+                                <button class="btn-console" onclick="checkRequirements('{{ project_id }}')">
+                                    <i class="fas fa-search"></i> Check
+                                </button>
+                            </div>
+                            <div id="requirements-{{ project_id }}" class="requirements-list">
+                                <!-- سيتم ملؤها بالجافاسكريبت -->
+                            </div>
+                            <div id="install-progress-{{ project_id }}" class="install-progress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-fill-{{ project_id }}"></div>
+                                </div>
+                                <div class="progress-text" id="progress-text-{{ project_id }}">Preparing installation...</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div style="text-align: center; padding: 40px; color: #0a0;">
+                    <i class="fas fa-folder-open" style="font-size: 3em; margin-bottom: 20px;"></i>
+                    <h3>No Projects Found</h3>
+                    <p>Upload projects from the dashboard to manage them here.</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- معلومات النظام -->
+            <div class="system-info">
+                <div class="system-item">
+                    <div class="system-label">Active Processes</div>
+                    <div class="system-value">{{ active_processes|length }}</div>
+                </div>
+                <div class="system-item">
+                    <div class="system-label">Python Version</div>
+                    <div class="system-value">{{ system_info.python_version }}</div>
+                </div>
+                <div class="system-item">
+                    <div class="system-label">Memory Usage</div>
+                    <div class="system-value">{{ system_info.memory_percent }}%</div>
+                </div>
+                <div class="system-item">
+                    <div class="system-label">CPU Usage</div>
+                    <div class="system-value">{{ system_info.cpu_percent }}%</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- القسم الأيمن: وحدة التحكم -->
+        <div class="section">
+            <div class="section-title">
+                <i class="fas fa-terminal"></i>
+                CONSOLE LOGS
+            </div>
+            
+            <div class="console-container">
+                <div class="console-header">
+                    <div class="console-title">
+                        <i class="fas fa-history"></i>
+                        System Logs
+                    </div>
+                    <div class="console-controls">
+                        <button class="btn-console" onclick="refreshLogs()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn-console" onclick="clearLogs()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                        <button class="btn-console" onclick="downloadLogs()">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="console-output" id="consoleOutput">
+                    {{ logs|safe }}
+                </div>
+            </div>
+            
+            <!-- إحصائيات النظام -->
+            <div style="margin-top: 30px; padding: 20px; background: rgba(0, 30, 0, 0.5); border-radius: 10px; border: 1px solid #0a0;">
+                <h3 style="color: #0f0; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-chart-bar"></i>
+                    System Statistics
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div>
+                        <div style="color: #0a0; font-size: 0.9em;">Total Projects</div>
+                        <div style="color: #0f0; font-weight: bold; font-size: 1.2em;">{{ projects|length }}</div>
+                    </div>
+                    <div>
+                        <div style="color: #0a0; font-size: 0.9em;">Running Projects</div>
+                        <div style="color: #0f0; font-weight: bold; font-size: 1.2em;">
+                            {{ projects|selectattr('status', 'equalto', 'running')|list|length }}
+                        </div>
+                    </div>
+                    <div>
+                        <div style="color: #0a0; font-size: 0.9em;">Server Uptime</div>
+                        <div style="color: #0f0; font-weight: bold; font-size: 1.2em;" id="serverUptime">--:--:--</div>
+                    </div>
+                    <div>
+                        <div style="color: #0a0; font-size: 0.9em;">Disk Usage</div>
+                        <div style="color: #0f0; font-weight: bold; font-size: 1.2em;">{{ system_info.disk_percent }}%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>© 2024 VPS Python Hosting | File Manager v2.0 | Terminal Interface</p>
+        <p>Real-time monitoring | Project control | Package management</p>
+    </div>
+    
+    <script>
+        // تأثير Matrix خلفي
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        const chars = "01";
+        const charArray = chars.split("");
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        
+        for(let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * canvas.height;
+        }
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#0a0';
+            ctx.font = `${fontSize}px 'Courier New', monospace`;
+            
+            for(let i = 0; i < drops.length; i++) {
+                const char = charArray[Math.floor(Math.random() * charArray.length)];
+                const x = i * fontSize;
+                const y = drops[i] * fontSize;
+                
+                ctx.fillText(char, x, y);
+                
+                if(y > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 50);
+        
+        // وظائف التحكم بالمشاريع
+        async function startProject(projectId) {
+            const btn = event.target.closest('.btn-start');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting...';
+            
+            try {
+                const response = await fetch(`/api/start_project/${projectId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    addLog(`Started project on port ${result.port}`, 'success');
+                    setTimeout(() => window.location.reload(), 2000);
+                } else {
+                    addLog(result.error, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-play"></i> Start';
+                }
+            } catch (error) {
+                addLog('Network error: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-play"></i> Start';
+            }
+        }
+        
+        async function stopProject(projectId) {
+            const btn = event.target.closest('.btn-stop');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Stopping...';
+            
+            try {
+                const response = await fetch(`/api/stop_project/${projectId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    addLog('Stopped project', 'success');
+                    setTimeout(() => window.location.reload(), 2000);
+                } else {
+                    addLog(result.error, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+                }
+            } catch (error) {
+                addLog('Network error: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+            }
+        }
+        
+        async function deleteProject(projectId) {
+            if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
+                return;
+            }
+            
+            const btn = event.target.closest('.btn-delete');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+            
+            try {
+                const response = await fetch(`/api/delete_project/${projectId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    addLog('Deleted project', 'success');
+                    setTimeout(() => window.location.reload(), 2000);
+                } else {
+                    addLog(result.error, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                }
+            } catch (error) {
+                addLog('Network error: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+            }
+        }
+        
+        async function checkRequirements(projectId) {
+            try {
+                const response = await fetch(`/api/check_requirements/${projectId}`);
+                const result = await response.json();
+                
+                if (result.has_requirements) {
+                    const container = document.getElementById(`requirements-${projectId}`);
+                    container.innerHTML = '';
+                    
+                    result.requirements_files.forEach(reqFile => {
+                        const packageDiv = document.createElement('div');
+                        packageDiv.className = 'package-item';
+                        packageDiv.innerHTML = `
+                            <div class="package-name">
+                                <i class="fas fa-file-code"></i>
+                                ${reqFile.name} (${reqFile.count} packages)
+                            </div>
+                            <div class="package-status status-pending">
+                                <i class="fas fa-clock"></i> Pending
+                            </div>
+                        `;
+                        container.appendChild(packageDiv);
+                    });
+                    
+                    addLog(`Found ${result.total_packages} packages to install`, 'info');
+                } else {
+                    addLog('No requirements.txt file found', 'warning');
+                }
+            } catch (error) {
+                addLog('Error checking requirements: ' + error.message, 'error');
+            }
+        }
+        
+        async function installRequirements(projectId) {
+            if (!confirm('Install all packages from requirements.txt? This may take several minutes.')) {
+                return;
+            }
+            
+            const progressContainer = document.getElementById(`install-progress-${projectId}`);
+            const progressFill = document.getElementById(`progress-fill-${projectId}`);
+            const progressText = document.getElementById(`progress-text-${projectId}`);
+            
+            progressContainer.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Starting installation...';
+            
+            try {
+                const response = await fetch(`/api/install_requirements/${projectId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    progressFill.style.width = '100%';
+                    progressText.textContent = `Installed ${result.successful.length} of ${result.total} packages`;
+                    
+                    // تحديث قائمة المكاتب
+                    const container = document.getElementById(`requirements-${projectId}`);
+                    container.innerHTML = '';
+                    
+                    result.results.forEach(pkg => {
+                        const packageDiv = document.createElement('div');
+                        packageDiv.className = 'package-item';
+                        packageDiv.innerHTML = `
+                            <div class="package-name">
+                                <i class="fas fa-${pkg.status === 'success' ? 'check' : 'times'}"></i>
+                                ${pkg.package}
+                            </div>
+                            <div class="package-status status-${pkg.status}">
+                                ${pkg.status === 'success' ? 'Installed' : pkg.status === 'error' ? 'Failed' : pkg.status}
+                            </div>
+                        `;
+                        container.appendChild(packageDiv);
+                    });
+                    
+                    addLog(`Installed ${result.successful.length} packages`, 'success');
+                    if (result.failed.length > 0) {
+                        addLog(`Failed to install ${result.failed.length} packages`, 'warning');
+                    }
+                } else {
+                    progressText.textContent = 'Installation failed';
+                    addLog(result.error, 'error');
+                }
+            } catch (error) {
+                progressText.textContent = 'Network error';
+                addLog('Installation error: ' + error.message, 'error');
+            }
+        }
+        
+        // وظائف وحدة التحكم
+        async function refreshLogs() {
+            try {
+                const response = await fetch('/api/get_logs');
+                const result = await response.json();
+                document.getElementById('consoleOutput').innerHTML = formatLogs(result.logs);
+                addLog('Refreshed logs', 'info');
+            } catch (error) {
+                addLog('Error refreshing logs: ' + error.message, 'error');
+            }
+        }
+        
+        async function clearLogs() {
+            if (!confirm('Clear all logs?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/clear_logs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('consoleOutput').innerHTML = 'Logs cleared.';
+                    addLog('Cleared all logs', 'success');
+                }
+            } catch (error) {
+                addLog('Error clearing logs: ' + error.message, 'error');
+            }
+        }
+        
+        function downloadLogs() {
+            const logs = document.getElementById('consoleOutput').innerText;
+            const blob = new Blob([logs], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `logs_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            addLog('Downloaded logs', 'info');
+        }
+        
+        function formatLogs(logsText) {
+            const lines = logsText.split('\n');
+            let html = '';
+            
+            lines.forEach(line => {
+                if (line.trim()) {
+                    const timeMatch = line.match(/\[(.*?)\]/);
+                    const typeMatch = line.match(/\[(.*?)\]/g);
+                    
+                    let time = timeMatch ? timeMatch[1] : '';
+                    let type = typeMatch && typeMatch[1] ? typeMatch[1] : 'INFO';
+                    let message = line.replace(/\[.*?\]/g, '').trim();
+                    
+                    let typeClass = '';
+                    if (type.includes('ERROR')) typeClass = 'error';
+                    else if (type.includes('SUCCESS')) typeClass = 'success';
+                    else if (type.includes('WARNING')) typeClass = 'warning';
+                    
+                    html += `
+                        <div class="log-entry log-${typeClass}">
+                            <span class="log-time">[${time}]</span>
+                            <span class="log-type">[${type}]</span>
+                            <span class="log-message">${message}</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            return html;
+        }
+        
+        function addLog(message, type = 'info') {
+            const consoleOutput = document.getElementById('consoleOutput');
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour12: false });
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.innerHTML = `
+                <span class="log-time">[${timeString}]</span>
+                <span class="log-type">[${type.toUpperCase()}]</span>
+                <span class="log-message">${message}</span>
+            `;
+            
+            consoleOutput.appendChild(logEntry);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        // تحديث وقت التشغيل
+        function updateUptime() {
+            const now = new Date();
+            {% for project_id, project in projects.items() %}
+                {% if project.status == 'running' and project.last_start %}
+                    const startTime{{ project_id }} = new Date("{{ project.last_start }}".replace(' ', 'T'));
+                    const diff{{ project_id }} = now - startTime{{ project_id }};
+                    const hours{{ project_id }} = Math.floor(diff{{ project_id }} / (1000 * 60 * 60));
+                    const minutes{{ project_id }} = Math.floor((diff{{ project_id }} % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds{{ project_id }} = Math.floor((diff{{ project_id }} % (1000 * 60)) / 1000);
+                    
+                    const uptimeElement{{ project_id }} = document.getElementById('uptime-{{ project_id }}');
+                    if (uptimeElement{{ project_id }}) {
+                        uptimeElement{{ project_id }}.textContent = 
+                            `${hours{{ project_id }}}`.padStart(2, '0') + ':' +
+                            `${minutes{{ project_id }}}`.padStart(2, '0') + ':' +
+                            `${seconds{{ project_id }}}`.padStart(2, '0');
+                    }
+                {% endif %}
+            {% endfor %}
+            
+            // تحديث وقت تشغيل السيرفر
+            const serverStart = new Date("{{ system_info.boot_time }}".replace(' ', 'T'));
+            const serverDiff = now - serverStart;
+            const serverHours = Math.floor(serverDiff / (1000 * 60 * 60));
+            const serverMinutes = Math.floor((serverDiff % (1000 * 60 * 60)) / (1000 * 60));
+            const serverSeconds = Math.floor((serverDiff % (1000 * 60)) / 1000);
+            
+            document.getElementById('serverUptime').textContent = 
+                `${serverHours}h ${serverMinutes}m ${serverSeconds}s`;
+        }
+        
+        updateUptime();
+        setInterval(updateUptime, 1000);
+        
+        // التمرير التلقائي لوحدة التحكم
+        const consoleOutput = document.getElementById('consoleOutput');
+        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        
+        // إضافة حدث الدخول الأولي
+        addLog('File Manager initialized', 'success');
+        addLog(`Welcome, {{ username }}`, 'info');
+        addLog(`Monitoring {{ projects|length }} projects`, 'info');
+        
+        // التحقق من المكاتب لكل مشروع عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            {% for project_id, project in projects.items() %}
+                {% if project.requirements_file %}
+                    setTimeout(() => checkRequirements('{{ project_id }}'), 1000);
+                {% endif %}
+            {% endfor %}
+        });
+    </script>
+</body>
+</html>
